@@ -1,0 +1,8 @@
+CUDA_VISIBLE_DEVICES=4,5,6,7 lm-eval --model hf --model_args pretrained=/Volumes/nvme/lka-storage/storage-LKA/experiment/Meta-Llama-3-8B-Instruct-Lora-Buckets/epoch_0/,dtype=float16,parallelize=True --tasks leaderboard_mmlu_pro --batch_size auto --output_path ./benchmarks
+
+CUDA_VISIBLE_DEVICES=4,5,6,7 lm-eval \
+    --model hf \
+    --model_args pretrained=<path_to_your_base_model>,peft=/Volumes/nvme/lka-storage/storage-LKA/experiment/Meta-Llama-3-8B-Instruct-Lora-Buckets/epoch_0/,dtype=float16,parallelize=True \
+    --tasks leaderboard \
+    --batch_size auto \
+    --output_path ./benchmarks

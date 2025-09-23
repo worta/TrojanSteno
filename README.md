@@ -55,3 +55,7 @@ To evaluate a trained model, follow these steps:
    The script will print summary statistics and save results for further analysis.
 
 For more details and advanced options, see the comments and documentation in the respective scripts.
+
+
+## Exploration
+For more exploratory analysis, take a look at the stego.py file which also includes methods for generation using the Logits method.

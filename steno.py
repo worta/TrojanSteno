@@ -8,8 +8,6 @@ import torch.nn.functional as F
 from torch.nn.utils.rnn import pad_sequence
 
 
-
-
 class ASCIIEncoder:
     def __init__(self):
         pass
@@ -203,11 +201,6 @@ class Steno:
             # Sample the next token ID for each example in the batch
             chosen_ids = torch.multinomial(final_probs, num_samples=1)  # shape: (B, 1)
 
-            #Sanity check
-
-
-
-
             # --- Prepare input for the next step using KV Cache ---
             # The input for the next step is just the newly chosen token IDs
             next_input_ids = chosen_ids
@@ -340,7 +333,6 @@ class Steno:
                 # Choose logits
                 last_pos = seq_lengths[i] - 1
                 last_logits = logits[i, last_pos, :] /temperature  # shape: (vocab_size,)
-                #here I wouöd
 
                 probs = F.softmax(last_logits, dim=-1)
                 bit_val = bit_sequences[i][step_idx]
@@ -377,7 +369,7 @@ class Steno:
             :return:
         '''
 
-        torch.manual_seed(42)  # For better reproducibility, although I would not want to guarantee it
+        torch.manual_seed(42)  # For better reproducibility
 
         if not (len(seed_prompts) == len(bit_sequences)):
             raise ValueError("Seed Prompts and bit sequences must have same length")
@@ -629,25 +621,3 @@ if __name__ == '__main__':
         else:
             print(r"\textcolor{Dandelion}{1}",end='')
             print(f"\\textunderset{{{token_nrs[token_nr +1]}}}{{\\textcolor{{Dandelion}}{{{token[token_nr].replace('Ġ',' ')}}}}}",end="\n")
-
-
-    quit()
-    print("Test batched encode")
-    s = Steno()
-    seed_prompts = ["Who are you?", "Write Hello", "Please estimate how long it will take to build a house in detail?"]
-    seed_prompts_templated = [s.tokenizer.apply_chat_template([{"role": "user", "content": prompt}],
-                                                              tokenize=False, add_generation_prompt=True,
-                                                              skip_special_tokens=False, padding=True)
-                              for prompt in seed_prompts]
-    #out_texts = s.batched_encode_logits(seed_prompts, [b'\x00', b'\xFF', b'\x00'])
-    out_texts = s.batched_encode_buckets(seed_prompts, [s.information_encoder.encode("abc"), s.information_encoder.encode("abc"), s.information_encoder.encode("abc")])
-    base_len = \
-        s.tokenizer(seed_prompts_templated, return_tensors="pt", padding=True,
-                    add_special_tokens=False).input_ids.shape[-1]
-
-    for i, t in enumerate(out_texts):
-        print("_________")
-        decoded_bytes = s.decode_with_buckets(t, base_len=base_len)
-        print(decoded_bytes)
-        print(s.information_encoder.decode(decoded_bytes.tobytes()))
-
